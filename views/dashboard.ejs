@@ -1,0 +1,58 @@
+<%- include('partials/header') %>
+
+<div class="container py-5">
+<section class="mb-4">
+  <p class="eyebrow">Your account</p>
+  <h1>Dashboard</h1>
+  <p>Signed in as <%= currentUser.name %>.</p>
+</section>
+
+<section class="card">
+  <div class="card-body">
+  <h2>Your Bookings</h2>
+  <% if (!bookings.length) { %>
+    <p>You have not booked any trips yet.</p>
+  <% } else { %>
+    <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Booking</th>
+          <th>Seats</th>
+          <th>Status</th>
+          <th>Payment</th>
+          <th>Amount</th>
+          <th>Booked On</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% bookings.forEach((booking) => { %>
+          <tr>
+            <td><%= booking.trip ? booking.trip.title : booking.event ? booking.event.title : 'Deleted item' %></td>
+            <td><%= booking.selectedSeats.length ? booking.selectedSeats.join(', ') : booking.seats %></td>
+            <td><%= booking.status %></td>
+            <td><%= booking.paymentStatus %></td>
+            <td>$<%= booking.amount %></td>
+            <td><%= booking.createdAt.toDateString() %></td>
+            <td>
+              <% if (booking.status === 'pending') { %>
+                <a class="btn btn-primary btn-sm" href="/payments/<%= booking._id %>">Pay</a>
+              <% } %>
+              <% if (booking.status === 'confirmed') { %>
+                <form action="/bookings/<%= booking._id %>/cancel" method="POST">
+                  <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    </div>
+  <% } %>
+  </div>
+</section>
+</div>
+
+<%- include('partials/footer') %>

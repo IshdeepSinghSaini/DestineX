@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5" data-event-id="<%= event._id %>">
+  <div class="row">
+    <div class="col-lg-8">
+      <img src="<%= event.image %>" alt="<%= event.title %>" class="img-fluid rounded mb-4 event-detail-image">
+      <h1 class="event-title mb-3"><%= event.title %></h1>
+      <div class="mb-4">
+        <span class="badge bg-primary me-2"><%= event.date.toDateString() %></span>
+        <span class="badge bg-primary me-2"><%= event.time %></span>
+        <span class="badge bg-primary"><%= event.venue %></span>
+        <span class="badge bg-light text-dark"><%= event.category %></span>
+        <% if (event.approvalStatus !== 'approved') { %>
+          <span class="badge bg-warning text-dark"><%= event.approvalStatus %></span>
+        <% } %>
+      </div>
+      <% if (event.approvalStatus !== 'approved') { %>
+        <div class="alert alert-warning">This community event is not public/bookable yet. It is waiting for admin approval.</div>
+      <% } %>
+      <h4>About This Event</h4>
+      <p><%= event.description %></p>
+      <h4>Organizer</h4>
+      <p><strong><%= event.organizerName || 'Destinex Experiences Team' %></strong><br><%= event.organizerCity || event.city %></p>
+      <h4>Seat Availability</h4>
+      <p><span data-event-seat-count="<%= event._id %>"><%= event.availableSeats %></span> / <%= event.totalSeats %> seats available</p>
+      <div class="d-flex gap-2 flex-wrap action-buttons">
+        <% if (currentUser && event.approvalStatus === 'approved') { %>
+          <a href="/events/<%= event._id %>/book" class="btn btn-primary">Book Seats</a>
+        <% } else if (!currentUser && event.approvalStatus === 'approved') { %>
+          <a href="/auth/login" class="btn btn-primary">Login to Book</a>
+        <% } %>
+        <% if (canManage) { %>
+          <a href="/events/<%= event._id %>/edit" class="btn btn-outline-secondary">Edit Event</a>
+          <form action="/events/<%= event._id %>?_method=DELETE" method="POST">
+            <button type="submit" class="btn btn-outline-danger">Delete Event</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card event-sidebar-card">
+        <div class="card-body">
+          <h4 class="card-title">Event Details</h4>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between"><span>Date</span><span class="text-primary"><%= event.date.toDateString() %></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>Time</span><span class="text-primary"><%= event.time %></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>City</span><span class="text-primary"><%= event.city %></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>Price</span><span class="text-primary">$<%= event.price %></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>Seats</span><span class="text-primary"><%= event.availableSeats %>/<%= event.totalSeats %></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

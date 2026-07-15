@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5">
+<article class="card" data-trip-id="<%= trip._id %>">
+  <div class="card-body">
+  <p class="eyebrow"><%= trip.destination %></p>
+  <h1 class="event-title"><%= trip.title %></h1>
+  <p><%= trip.description %></p>
+
+  <div class="row my-4">
+    <div class="col-md-3"><strong>Start</strong><br><%= trip.startDate.toDateString() %></div>
+    <div class="col-md-3"><strong>End</strong><br><%= trip.endDate.toDateString() %></div>
+    <div class="col-md-3"><strong>Price</strong><br>$<%= trip.price %></div>
+    <div class="col-md-3"><strong>Seats</strong><br><span data-seat-count="<%= trip._id %>"><%= trip.availableSeats %></span> / <%= trip.totalSeats %></div>
+  </div>
+
+  <% if (currentUser) { %>
+    <form action="/bookings" method="POST" class="row g-2 align-items-end">
+      <input type="hidden" name="tripId" value="<%= trip._id %>">
+      <div class="col-sm-4">
+        <label for="seats" class="form-label">Seats</label>
+        <input id="seats" name="seats" class="form-control" type="number" min="1" max="<%= trip.availableSeats %>" value="1" required>
+      </div>
+      <div class="col-sm-4">
+        <button class="btn btn-primary" type="submit" <%= trip.availableSeats === 0 ? 'disabled' : '' %>>Continue to Payment</button>
+      </div>
+    </form>
+  <% } else { %>
+    <p><a href="/auth/login">Log in</a> to book this trip.</p>
+  <% } %>
+  </div>
+</article>
+</div>
+
+<%- include('../partials/footer') %>

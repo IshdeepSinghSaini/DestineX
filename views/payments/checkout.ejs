@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5">
+  <div class="row">
+    <div class="col-lg-7 mx-auto">
+      <div class="card">
+        <div class="card-body">
+          <p class="eyebrow">Mock Payment Gateway</p>
+          <h1 class="card-title mb-3">Complete Payment</h1>
+          <p>This is a safe demo payment screen. No real money is collected.</p>
+          <ul class="list-group mb-4">
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Booking For</span>
+              <strong><%= booking.trip ? booking.trip.title : booking.event.title %></strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Seats</span>
+              <strong><%= booking.selectedSeats.length ? booking.selectedSeats.join(', ') : booking.seats %></strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Amount</span>
+              <strong>$<%= booking.amount %></strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Status</span>
+              <strong><%= booking.paymentStatus %></strong>
+            </li>
+          </ul>
+          <% if (booking.status === 'pending') { %>
+            <form action="/payments/<%= booking._id %>/pay" method="POST" class="mb-2">
+              <label for="paymentMethod" class="form-label">Payment Method</label>
+              <select id="paymentMethod" name="paymentMethod" class="form-select mb-3">
+                <option value="mock-card">Mock Card</option>
+                <option value="mock-upi">Mock UPI</option>
+              </select>
+              <button type="submit" class="btn btn-primary w-100">Pay Successfully</button>
+            </form>
+            <form action="/payments/<%= booking._id %>/fail" method="POST">
+              <button type="submit" class="btn btn-outline-danger w-100">Simulate Failed Payment</button>
+            </form>
+          <% } else { %>
+            <a href="/dashboard" class="btn btn-primary">Back to Dashboard</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

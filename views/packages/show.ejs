@@ -1,0 +1,111 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5">
+  <div class="row" data-trip-id="<%= trip._id %>">
+    <div class="col-lg-8">
+      <img src="<%= trip.image %>" alt="<%= trip.title %>" class="img-fluid rounded mb-4 event-detail-image">
+      <p class="eyebrow"><%= trip.destination %>, <%= trip.country %></p>
+      <h1 class="event-title mb-3"><%= trip.title %></h1>
+      <p class="lead"><%= trip.description %></p>
+
+      <div class="row my-4 g-3">
+        <div class="col-md-3"><div class="package-stat"><strong>Duration</strong><br><%= trip.durationLabel %></div></div>
+        <div class="col-md-3"><div class="package-stat"><strong>Difficulty</strong><br><%= trip.difficulty %></div></div>
+        <div class="col-md-3"><div class="package-stat"><strong>Min Age</strong><br><%= trip.minAge %>+</div></div>
+        <div class="col-md-3"><div class="package-stat"><strong>Category</strong><br><%= trip.category %></div></div>
+      </div>
+
+      <section class="mb-4">
+        <h3>Enjoy the Experience</h3>
+        <p><%= trip.overview || trip.description %></p>
+      </section>
+
+      <section class="mb-4">
+        <h3>Included / Excluded</h3>
+        <div class="row">
+          <div class="col-md-6">
+            <h5>Included</h5>
+            <ul class="feature-list">
+              <% trip.included.forEach((item) => { %>
+                <li><i class="bi bi-check-circle text-success"></i> <%= item %></li>
+              <% }) %>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <h5>Excluded</h5>
+            <ul class="feature-list">
+              <% trip.excluded.forEach((item) => { %>
+                <li><i class="bi bi-x-circle text-danger"></i> <%= item %></li>
+              <% }) %>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-4">
+        <h3>Tour Route</h3>
+        <p><%= trip.routeSummary %></p>
+        <% if (trip.mapEmbedUrl) { %>
+          <div class="ratio ratio-16x9 rounded overflow-hidden">
+            <iframe src="<%= trip.mapEmbedUrl %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="mb-4">
+        <h3>Itinerary</h3>
+        <div class="accordion" id="itinerary">
+          <% trip.itinerary.forEach((item, index) => { %>
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button <%= index === 0 ? '' : 'collapsed' %>" type="button" data-bs-toggle="collapse" data-bs-target="#day-<%= index %>">
+                  <%= item.day %> - <%= item.title %>
+                </button>
+              </h2>
+              <div id="day-<%= index %>" class="accordion-collapse collapse <%= index === 0 ? 'show' : '' %>" data-bs-parent="#itinerary">
+                <div class="accordion-body"><%= item.details %></div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </section>
+
+      <section class="mb-4">
+        <h3>Gallery</h3>
+        <div class="row g-3">
+          <% (trip.gallery.length ? trip.gallery : [trip.image]).forEach((image) => { %>
+            <div class="col-md-4">
+              <img src="<%= image %>" alt="<%= trip.title %> gallery" class="img-fluid rounded package-gallery-image">
+            </div>
+          <% }) %>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card event-sidebar-card">
+        <div class="card-body">
+          <p class="eyebrow">Booking</p>
+          <h3>From $<%= trip.price %></h3>
+          <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item d-flex justify-content-between"><span>Start</span><span><%= trip.startDate.toDateString() %></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>End</span><span><%= trip.endDate.toDateString() %></span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>Seats</span><span><span data-seat-count="<%= trip._id %>"><%= trip.availableSeats %></span>/<%= trip.totalSeats %></span></li>
+          </ul>
+          <% if (currentUser) { %>
+            <form action="/bookings" method="POST">
+              <input type="hidden" name="tripId" value="<%= trip._id %>">
+              <label for="seats" class="form-label">Travelers</label>
+              <input id="seats" name="seats" class="form-control mb-3" type="number" min="1" max="<%= trip.availableSeats %>" value="1" required>
+              <button class="btn btn-primary w-100" type="submit" <%= trip.availableSeats === 0 ? 'disabled' : '' %>>Continue to Payment</button>
+            </form>
+          <% } else { %>
+            <a class="btn btn-primary w-100" href="/auth/login">Login to Book</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

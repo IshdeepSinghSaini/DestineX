@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model PaymentLog {
+  id             Int      @id @default(autoincrement())
+  mongoBookingId String
+  userId         String
+  itemType       String
+  itemTitle      String
+  amount         Float
+  status         String
+  method         String?
+  reference      String?
+  note           String?
+  createdAt      DateTime @default(now())
+}

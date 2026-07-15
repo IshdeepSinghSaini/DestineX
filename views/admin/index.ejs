@@ -1,0 +1,113 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5">
+<section class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <p class="eyebrow">Admin</p>
+    <h1>Manage Trips</h1>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline-primary" href="/admin/payment-logs">Payment Logs</a>
+    <a class="btn btn-primary" href="/admin/trips/new">Add Trip</a>
+  </div>
+</section>
+
+<section class="card mb-4">
+  <div class="card-body">
+  <h2>Trips</h2>
+  <div class="table-responsive"><table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Destination</th>
+        <th>Seats</th>
+        <th>Price</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% trips.forEach((trip) => { %>
+        <tr>
+          <td><%= trip.title %></td>
+          <td><%= trip.destination %></td>
+          <td><%= trip.availableSeats %>/<%= trip.totalSeats %></td>
+          <td>$<%= trip.price %></td>
+          <td class="actions">
+            <a class="btn btn-outline-secondary btn-sm" href="/admin/trips/<%= trip._id %>/edit">Edit</a>
+            <form action="/admin/trips/<%= trip._id %>?_method=DELETE" method="POST">
+              <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+  </div>
+</section>
+
+<section class="card mb-4">
+  <div class="card-body">
+  <h2>Events</h2>
+  <% if (!events.length) { %>
+    <p>No events yet.</p>
+  <% } else { %>
+    <div class="table-responsive"><table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Venue</th>
+          <th>Seats</th>
+          <th>Price</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% events.forEach((event) => { %>
+          <tr>
+            <td><%= event.title %></td>
+            <td><%= event.venue %></td>
+            <td><%= event.availableSeats %>/<%= event.totalSeats %></td>
+            <td>$<%= event.price %></td>
+            <td><a class="btn btn-outline-primary btn-sm" href="/events/<%= event._id %>">Open</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  <% } %>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-body">
+  <h2>Recent Bookings</h2>
+  <% if (!recentBookings.length) { %>
+    <p>No bookings yet.</p>
+  <% } else { %>
+    <div class="table-responsive"><table class="table align-middle">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Item</th>
+          <th>Seats</th>
+          <th>Status</th>
+          <th>Payment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentBookings.forEach((booking) => { %>
+          <tr>
+            <td><%= booking.user ? booking.user.email : 'Deleted user' %></td>
+            <td><%= booking.trip ? booking.trip.title : booking.event ? booking.event.title : 'Deleted item' %></td>
+            <td><%= booking.selectedSeats.length ? booking.selectedSeats.join(', ') : booking.seats %></td>
+            <td><%= booking.status %></td>
+            <td><%= booking.paymentStatus %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  <% } %>
+  </div>
+</section>
+</div>
+
+<%- include('../partials/footer') %>

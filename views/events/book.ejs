@@ -1,0 +1,89 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5" data-event-id="<%= event._id %>">
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card mb-4">
+        <div class="card-body">
+          <h1 class="card-title mb-4">Select Your Seats</h1>
+          <p>Choose seats for "<%= event.title %>" at <%= event.venue %>.</p>
+          <form action="/events/<%= event._id %>/book" method="POST">
+            <div class="seat-map-container">
+              <div class="screen mb-4"><div class="screen-text">STAGE / SCREEN</div></div>
+              <div class="seat-map">
+                <% const rows = ['A', 'B', 'C', 'D', 'E']; const seatsPerRow = Math.ceil(event.totalSeats / rows.length); %>
+                <% rows.forEach((row, rowIndex) => { %>
+                  <div class="seat-row">
+                    <div class="row-label"><%= row %></div>
+                    <% for (let i = 1; i <= seatsPerRow; i++) { %>
+                      <% const seatNumber = rowIndex * seatsPerRow + i; if (seatNumber <= event.totalSeats) { const seatId = `${row}${i}`; const isBooked = event.bookedSeats.includes(seatId); %>
+                        <div class="seat-wrapper">
+                          <input id="seat-<%= seatId %>" name="seats" value="<%= seatId %>" type="checkbox" class="seat-checkbox" <%= isBooked ? 'disabled' : '' %>>
+                          <label for="seat-<%= seatId %>" class="seat <%= isBooked ? 'booked' : '' %>"><%= i %></label>
+                        </div>
+                      <% } %>
+                    <% } %>
+                  </div>
+                <% }) %>
+              </div>
+              <div class="seat-legend">
+                <div class="legend-item"><span class="seat-sample available"></span><span>Available</span></div>
+                <div class="legend-item"><span class="seat-sample selected"></span><span>Selected</span></div>
+                <div class="legend-item"><span class="seat-sample booked"></span><span>Booked</span></div>
+              </div>
+            </div>
+            <div class="selected-seats-summary mt-4 mb-4">
+              <h5>Selected Seats: <span id="selected-seats-count">0</span></h5>
+              <div id="selected-seats-list" class="selected-seats-list"></div>
+            </div>
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg" id="book-button" disabled>Continue to Payment</button>
+              <a href="/events/<%= event._id %>" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card event-sidebar-card">
+        <div class="card-body">
+          <img src="<%= event.image %>" alt="<%= event.title %>" class="img-fluid rounded mb-3">
+          <h5><%= event.title %></h5>
+          <p class="mb-1"><%= event.date.toDateString() %> at <%= event.time %></p>
+          <p class="mb-1"><%= event.venue %></p>
+          <p class="mb-0">Price per seat: $<%= event.price %></p>
+          <p>Total: $<span id="summary-total">0</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const seatCheckboxes = document.querySelectorAll('.seat-checkbox');
+    const selectedSeatsCount = document.getElementById('selected-seats-count');
+    const selectedSeatsList = document.getElementById('selected-seats-list');
+    const bookButton = document.getElementById('book-button');
+    const summaryTotal = document.getElementById('summary-total');
+    const price = Number('<%= event.price %>');
+
+    seatCheckboxes.forEach((checkbox) => checkbox.addEventListener('change', updateSelectedSeats));
+
+    function updateSelectedSeats() {
+      const selectedSeats = Array.from(seatCheckboxes).filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value);
+      selectedSeatsCount.textContent = selectedSeats.length;
+      summaryTotal.textContent = selectedSeats.length * price;
+      selectedSeatsList.innerHTML = '';
+      selectedSeats.sort().forEach((seat) => {
+        const tag = document.createElement('span');
+        tag.className = 'selected-seat-tag';
+        tag.textContent = seat;
+        selectedSeatsList.appendChild(tag);
+      });
+      bookButton.disabled = selectedSeats.length === 0;
+    }
+  });
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5">
+<section class="card">
+  <div class="card-body">
+  <h1><%= trip ? 'Edit Trip' : 'Add Trip' %></h1>
+  <form action="<%= action %>" method="POST">
+    <label for="title" class="form-label">Title</label>
+    <input id="title" name="title" class="form-control mb-3" type="text" value="<%= trip ? trip.title : '' %>" required>
+
+    <label for="destination" class="form-label">Destination</label>
+    <input id="destination" name="destination" class="form-control mb-3" type="text" value="<%= trip ? trip.destination : '' %>" required>
+
+    <label for="description" class="form-label">Description</label>
+    <textarea id="description" name="description" class="form-control mb-3" rows="5" required><%= trip ? trip.description : '' %></textarea>
+
+    <label for="startDate" class="form-label">Start Date</label>
+    <input id="startDate" name="startDate" class="form-control mb-3" type="date" value="<%= trip ? trip.startDate.toISOString().slice(0, 10) : '' %>" required>
+
+    <label for="endDate" class="form-label">End Date</label>
+    <input id="endDate" name="endDate" class="form-control mb-3" type="date" value="<%= trip ? trip.endDate.toISOString().slice(0, 10) : '' %>" required>
+
+    <label for="price" class="form-label">Price</label>
+    <input id="price" name="price" class="form-control mb-3" type="number" min="0" value="<%= trip ? trip.price : '' %>" required>
+
+    <label for="totalSeats" class="form-label">Total Seats</label>
+    <input id="totalSeats" name="totalSeats" class="form-control mb-3" type="number" min="1" value="<%= trip ? trip.totalSeats : '' %>" required>
+
+    <button class="btn btn-primary" type="submit">Save Trip</button>
+  </form>
+  </div>
+</section>
+</div>
+
+<%- include('../partials/footer') %>

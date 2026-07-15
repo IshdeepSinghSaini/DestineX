@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <p class="eyebrow">PostgreSQL + Prisma</p>
+      <h1>Payment Logs</h1>
+      <p class="text-muted mb-0">These records are stored in PostgreSQL through Prisma, separate from MongoDB bookings.</p>
+    </div>
+    <a href="/admin" class="btn btn-outline-secondary">Back to Admin</a>
+  </div>
+
+  <section class="card">
+    <div class="card-body">
+      <% if (!paymentLogs.length) { %>
+        <p>No PostgreSQL payment logs found yet. Complete or fail a mock payment after configuring PostgreSQL.</p>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Item</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Method</th>
+                <th>Reference</th>
+                <th>Created</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% paymentLogs.forEach((log) => { %>
+                <tr>
+                  <td><%= log.id %></td>
+                  <td><%= log.itemTitle %><br><small class="text-muted"><%= log.itemType %></small></td>
+                  <td>$<%= log.amount %></td>
+                  <td><%= log.status %></td>
+                  <td><%= log.method || '-' %></td>
+                  <td><%= log.reference || '-' %></td>
+                  <td><%= log.createdAt.toLocaleString() %></td>
+                  <td>
+                    <form action="/admin/payment-logs/<%= log.id %>?_method=DELETE" method="POST">
+                      <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>
